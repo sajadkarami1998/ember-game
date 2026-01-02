@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ember - Pure Sensual Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;700&display=swap');
+        body {
+            background-color: #000; color: #fff; font-family: 'Vazirmatn', sans-serif;
+            margin: 0; padding: 0; overflow: hidden; height: 100vh; user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ember-pulse { box-shadow: 0 0 50px rgba(255, 255, 255, 0.05); transition: all 0.6s ease; }
+        .ember-active { box-shadow: 0 0 120px rgba(225, 29, 72, 0.4); transform: scale(1.1); border-color: rgba(225, 29, 72, 0.6); }
+        .heat-glow {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+            background: radial-gradient(circle at 50% 50%, #9f1239 0%, transparent 80%);
+            mix-blend-mode: screen; transition: opacity 2s ease;
+        }
+    </style>
+</head>
+<body class="bg-black">
+    <div id="root"></div>
+
+    <script type="module">
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import ReactDOM from 'https://esm.sh/react-dom@18.2.0/client';
+        import { Flame, Heart, RefreshCw } from 'https://esm.sh/lucide-react@0.244.0';
+
+        const h = React.createElement;
+
+        const PROMPTS = {
+            mild: [
+                "یک فانتزی ملایم را در گوش شریکت زمزمه کن.",
+                "۳۰ ثانیه در چشمان هم غرق شوید بدون هیچ کلامی.",
+                "یک تعریف خالصانه و عمیق از شریکت بکن.",
+                "آرام‌ترین بوسه‌ای که می‌توانی را روی گونه‌اش بنشان."
+            ],
+            spicy: [
+                "چشمان شریکت را ببند و جای غافلگیرکننده‌ای را ببوس.",
+                "داستانی از یک لحظه که به شدت جذب من شدی بگو.",
+                "مسیر گردن تا شانه من را با لب‌هایت دنبال کن."
+            ],
+            flame: [
+                "۲ دقیقه وقت داری؛ هر کاری دوست داری با من بکن.",
+                "همین الان یک تکه از لباس‌هایت را کم کن.",
+                "یک بوسه فرانسوی عمیق و طولانی (حداقل یک دقیقه)."
+            ]
+        };
+
+        function App() {
+            const [gameState, setGameState] = useState('setup');
+            const [names, setNames] = useState({ p1: '', p2: '' });
+            const [heat, setHeat] = useState(0);
+            const [currentPrompt, setCurrentPrompt] = useState("");
+
+            useEffect(() => {
+                if (window.Telegram?.WebApp) {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                }
+            }, []);
+
+            const triggerAction = () => {
+                const category = heat > 60 ? 'flame' : (heat > 30 ? 'spicy' : 'mild');
+                const pool = PROMPTS[category];
+                const randomPrompt = pool[Math.floor(Math.random() * pool.length)];
+                setCurrentPrompt(randomPrompt);
+                setHeat(prev => Math.min(100, prev + 10));
+                setGameState('reveal');
+            };
+
+            if (gameState === 'setup') {
+                return h('div', { className: "h-full flex flex-col items-center justify-center p-12 bg-black" },
+                    h('h1', { className: "text-4xl font-light tracking-[0.4em] uppercase mb-16" }, "Ember"),
+                    h('input', {
+                        className: "w-full bg-transparent border-b border-zinc-800 py-4 text-center outline-none focus:border-white mb-6",
+                        placeholder: "نام نفر اول",
+                        onChange: e => setNames({ ...names, p1: e.target.value })
+                    }),
+                    h('input', {
+                        className: "w-full bg-transparent border-b border-zinc-800 py-4 text-center outline-none focus:border-white mb-12",
+                        placeholder: "نام نفر دوم",
+                        onChange: e => setNames({ ...names, p2: e.target.value })
+                    }),
+                    h('button', {
+                        className: "px-12 py-4 bg-white text-black rounded-full font-bold",
+                        onClick: () => names.p1 && names.p2 && setGameState('play')
+                    }, "شروع تجربه")
+                );
+            }
+
+            return h('div', { className: "h-full flex flex-col items-center justify-between p-10 relative" },
+                h('div', { className: "heat-glow", style: { opacity: heat / 150 } }),
+                h('div', { className: "z-10 text-zinc-500 tracking-widest uppercase text-xs" }, `Heat Level: ${heat}%`),
+                h('div', { className: "z-10 text-center space-y-6" },
+                    h('div', { className: "text-2xl font-light leading-relaxed px-4" },
+                        gameState === 'reveal' ? currentPrompt : "آماده‌ای؟"
+                    )
+                ),
+                h('button', {
+                    className: `z-10 w-24 h-24 rounded-full border border-zinc-800 flex items-center justify-center ember-pulse ${gameState === 'reveal' ? 'ember-active' : ''}`,
+                    onClick: triggerAction
+                }, h(Flame, { className: "text-rose-500", size: 32 }))
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(h(App));
+    </script>
+</body>
+</html>
